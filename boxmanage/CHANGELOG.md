@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.17 (2026-12-16)
+
+### Změny
+- **Modernizace závislostí (server)**: Express 4 → 5, bcryptjs 2 → 3, jsonwebtoken/multer/sharp na nejnovější patch verze. Úprava SPA fallback routy pro Express 5 (`*splat`).
+- **Modernizace závislostí (web)**: React 18 → 19, React Router 6 → 7, Vite 5 → 8, @vitejs/plugin-react 4 → 6, vite-plugin-pwa 0.20 → 2.0. Capacitor ponechán na 8.x (stabilní řada pro nativní app).
+- **Bezpečnost/kompatibilita**: `web-push` ponechán na 3.6.7 (v4 je ESM-only; server běží jako CommonJS).
+
 ## 1.0.16 (2026-08-18)
 
 ### Novinky

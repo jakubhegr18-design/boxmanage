@@ -65,7 +65,7 @@ app.use((err, req, res, next) => {
 const webDir = process.env.WEB_DIR || path.resolve(__dirname, '..', '..', 'web', 'dist');
 if (fs.existsSync(webDir)) {
   app.use(express.static(webDir));
-  app.get('*', (req, res, next) => {
+  app.get('*splat', (req, res, next) => {
     if (req.path.startsWith('/api/')) return next();
     res.sendFile(path.join(webDir, 'index.html'));
   });

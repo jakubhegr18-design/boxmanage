@@ -115,8 +115,8 @@ Otevři soubor v [OpenSCAD](https://openscad.org/) a uprav parametry (velikost Q
 
 ## Technologie
 
-- Node.js 24 (`node:sqlite`, žádné nativní moduly)
-- Express + JWT + bcryptjs
-- React 18 + Vite + vite-plugin-pwa
+- Node.js 24 (`node:sqlite`, nativní jen sharp pro zmenšování fotek)
+- Express 5 + JWT + bcryptjs
+- React 19 + Vite 8 + vite-plugin-pwa
 - qrcode + html5-qrcode
 - Caddy (self-signed TLS)
