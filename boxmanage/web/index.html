@@ -22,6 +22,18 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      // PWA: po aktualizaci service workeru načteno nové UI (jinak zůstává stará verze
+      // v cache a vypadá to, že tlačítka / háčky nefungují).
+      if ('serviceWorker' in navigator) {
+        var reloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (reloading) return;
+          reloading = true;
+          window.location.reload();
+        });
+      }
+    </script>
     <title>BoxManage</title>
   </head>
   <body>

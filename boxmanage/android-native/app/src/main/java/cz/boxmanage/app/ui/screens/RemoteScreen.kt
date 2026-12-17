@@ -233,11 +233,13 @@ fun RemoteScreen(onBack: () -> Unit) {
                                             )
                                             Checkbox(
                                                 checked = e.resolved != 0,
-                                                onCheckedChange = {
+                                                enabled = e.resolved == 0,
+                                                onCheckedChange = { checked ->
+                                                    if (!checked || e.resolved != 0) return@Checkbox
                                                     CoroutineScope(Dispatchers.IO).launch {
                                                         try {
                                                             Api.post<OkResponse>("/api/remote/$token/events/${e.id}/resolve")
-                                                            events = events.map { it.copy(resolved = 1) }
+                                                            events = events.map { if (it.id == e.id) it.copy(resolved = 1) else it }
                                                         } catch (ex: Exception) {
                                                             scope.launch { snackbar.showSnackbar(humanMessage(ex)) }
                                                         }

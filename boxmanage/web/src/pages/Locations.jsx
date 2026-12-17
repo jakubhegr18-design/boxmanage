@@ -5,9 +5,22 @@ import { useAuth } from '../auth';
 import { Edit, Trash, Bulb, QrCode, Plus } from '../components/Icons';
 
 const LOCATION_TYPES = [
-  { value: '', label: 'Běžná lokace' },
+  { value: '', label: 'Běžná lokace (stará)' },
+  { value: 'místnost', label: 'Místnost' },
   { value: 'skříň', label: 'Skříň' },
+  { value: 'úložné místo', label: 'Úložné místo' },
 ];
+
+function typeLabel(t) {
+  const found = LOCATION_TYPES.find((x) => x.value === t);
+  return found && t ? found.label : '';
+}
+
+// Nadřazená lokace = místnost (nebo stará běžná lokace). Skříň a úložné místo
+// patří do místnosti, šuplík pak do skříně / úložného místa.
+function parentOptions(items, excludeId) {
+  return items.filter((l) => l.id !== excludeId && (!l.type || l.type === 'místnost'));
+}
 
 export default function Locations() {
   const { user } = useAuth();
@@ -15,7 +28,8 @@ export default function Locations() {
   const [error, setError] = useState('');
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
-  const [type, setType] = useState('');
+  const [type, setType] = useState('místnost');
+  const [parentId, setParentId] = useState('');
   const [editing, setEditing] = useState(null);
   const [findMsg, setFindMsg] = useState('');
   const [findBusy, setFindBusy] = useState(false);
@@ -42,12 +56,28 @@ export default function Locations() {
     else setDrawers([]);
   }, [expandedLoc, loadDrawers]);
 
+  function startEdit(l) {
+    setEditing({
+      id: l.id,
+      name: l.name,
+      description: l.description || '',
+      type: l.type || '',
+      parentId: l.parent_id ? String(l.parent_id) : '',
+      lightEntity: l.light_entity || '',
+      lightOnScan: Number(l.light_on_scan) === 1,
+    });
+  }
+
   async function add(e) {
     e.preventDefault();
     if (!name.trim()) return;
     try {
-      await api('/api/locations', { method: 'POST', body: { name, description: desc, type } });
-      setName(''); setDesc(''); setType('');
+      await api('/api/locations', {
+        method: 'POST',
+        body: { name, description: desc, type, parentId: parentId || null },
+      });
+      setName(''); setDesc(''); setType('místnost'); setParentId('');
+      setError('');
       load();
     } catch (err) { setError(err.message); }
   }
@@ -61,11 +91,13 @@ export default function Locations() {
           name: editing.name,
           description: editing.description,
           type: editing.type,
+          parentId: editing.parentId || null,
           lightEntity: editing.lightEntity || '',
           lightOnScan: !!editing.lightOnScan,
         },
       });
       setEditing(null);
+      setError('');
       load();
     } catch (err) { setError(err.message); }
   }
@@ -84,10 +116,12 @@ export default function Locations() {
   }
 
   async function del(loc) {
-    if (!window.confirm(`Smazat lokaci "${loc.name}"? Krabice v ní zůstanou bez lokace.`)) return;
-    await api(`/api/locations/${loc.id}`, { method: 'DELETE' });
-    if (expandedLoc === loc.id) setExpandedLoc(null);
-    load();
+    if (!window.confirm(`Smazat lokaci "${loc.name}"? Krabice v ní zůstanou bez lokace, podřazené lokace se přesunou na nejvyšší úroveň.`)) return;
+    try {
+      await api(`/api/locations/${loc.id}`, { method: 'DELETE' });
+      if (expandedLoc === loc.id) setExpandedLoc(null);
+      load();
+    } catch (err) { setError(err.message); }
   }
 
   async function addDrawer(e) {
@@ -121,14 +155,10 @@ export default function Locations() {
     } catch (err) { setError(err.message); }
   }
 
-  function typeLabel(t) {
-    if (t === 'skříň') return 'Skříň';
-    return '';
-  }
-
   return (
     <div>
       <h2>Lokace</h2>
+      <p className="muted small">Hierarchie: místnost → skříň / úložné místo → šuplík.</p>
 
       {findMsg && <div className="alert alert-info">{findMsg}</div>}
       {error && <div className="alert alert-error">{error}</div>}
@@ -138,13 +168,14 @@ export default function Locations() {
       ) : (
         <div className="box-list">
           {items.map((l) => (
-            <div key={l.id} className="box-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <div key={l.id} className="box-card" style={{ flexDirection: 'column', alignItems: 'stretch', marginLeft: (Number(l.level) || 0) * 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                 <div className="box-main">
                   <div className="box-name">
                     {l.name}
-                    {l.type === 'skříň' && <span className="badge" style={{ marginLeft: 8 }}>Skříň</span>}
+                    {typeLabel(l.type) && <span className="badge" style={{ marginLeft: 8 }}>{typeLabel(l.type)}</span>}
                   </div>
+                  {l.parent_name && <div className="muted small">v {l.parent_name}</div>}
                   {l.description && <div className="muted small">{l.description}</div>}
                   {l.light_entity && (
                     <div className="muted small loc-light">
@@ -161,7 +192,7 @@ export default function Locations() {
                       <button className="btn btn-sm" onClick={() => setExpandedLoc(expandedLoc === l.id ? null : l.id)} title="Šuplíky">
                         <Plus size={15} /> {l.drawer_count || 0}
                       </button>
-                      <button className="btn btn-sm" onClick={() => setEditing({ id: l.id, name: l.name, description: l.description || '', type: l.type || '', lightEntity: l.light_entity || '', lightOnScan: Number(l.light_on_scan) === 1 })} aria-label="Upravit"><Edit size={15} /></button>
+                      <button className="btn btn-sm" onClick={() => startEdit(l)} aria-label="Upravit"><Edit size={15} /></button>
                       <button className="btn btn-sm btn-danger" onClick={() => del(l)} aria-label="Smazat"><Trash size={15} /></button>
                     </span>
                   )}
@@ -213,11 +244,20 @@ export default function Locations() {
         <form onSubmit={add} className="card form">
           <h3>Nová lokace</h3>
           <label className="label">Název</label>
-          <input className="input" placeholder="např. Garáž regál B" value={name} onChange={(e) => setName(e.target.value)} />
+          <input className="input" placeholder="např. Kuchyně, Regál A, Šuplík 3" value={name} onChange={(e) => setName(e.target.value)} />
           <label className="label">Typ</label>
           <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
             {LOCATION_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
+          {type !== 'místnost' && (
+            <>
+              <label className="label">Leží v místnosti</label>
+              <select className="input" value={parentId} onChange={(e) => setParentId(e.target.value)}>
+                <option value="">— bez nadřazené lokace —</option>
+                {parentOptions(items).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
+            </>
+          )}
           <label className="label">Popis</label>
           <input className="input" placeholder="nepovinné" value={desc} onChange={(e) => setDesc(e.target.value)} />
           <button className="btn btn-primary" type="submit">Přidat lokaci</button>
@@ -233,6 +273,15 @@ export default function Locations() {
           <select className="input" value={editing.type || ''} onChange={(e) => setEditing({ ...editing, type: e.target.value })}>
             {LOCATION_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
+          {editing.type !== 'místnost' && (
+            <>
+              <label className="label">Leží v místnosti</label>
+              <select className="input" value={editing.parentId || ''} onChange={(e) => setEditing({ ...editing, parentId: e.target.value })}>
+                <option value="">— bez nadřazené lokace —</option>
+                {parentOptions(items, editing.id).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
+            </>
+          )}
           <label className="label">Popis</label>
           <input className="input" value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
           <label className="label">Světlo v Home Assistant (entity ID)</label>

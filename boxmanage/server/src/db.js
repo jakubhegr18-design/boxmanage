@@ -148,9 +148,14 @@ ensureColumn('boxes', 'section', "TEXT DEFAULT ''");
 ensureColumn('locations', 'light_entity', "TEXT DEFAULT ''");
 ensureColumn('locations', 'light_on_scan', 'INTEGER DEFAULT 0');
 ensureColumn('locations', 'type', "TEXT DEFAULT ''");
+ensureColumn('locations', 'parent_id', 'INTEGER REFERENCES locations(id) ON DELETE SET NULL');
 ensureColumn('boxes', 'drawer_id', "INTEGER REFERENCES drawers(id) ON DELETE SET NULL");
+ensureColumn('users', 'recovery_key_hash', 'TEXT DEFAULT NULL');
+ensureColumn('users', 'recovery_key_created_at', 'TEXT DEFAULT NULL');
+ensureColumn('users', 'token_version', 'INTEGER DEFAULT 0');
 db.exec('CREATE INDEX IF NOT EXISTS idx_boxes_parent ON boxes(parent_id)');
 db.exec('CREATE INDEX IF NOT EXISTS idx_boxes_drawer ON boxes(drawer_id)');
+db.exec('CREATE INDEX IF NOT EXISTS idx_locations_parent ON locations(parent_id)');
 
 function getSetting(key, def) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);

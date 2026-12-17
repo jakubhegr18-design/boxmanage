@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.18 (2026-12-17)
+
+### Novinky
+- **Obnovovací klíč (zapomenuté heslo)**: každý uživatel si může v Nastavení vygenerovat jednorázový obnovovací klíč (chráněný současným heslem) a vytisknout ho na A4 (včetně QR kódu). Na přihlašovací stránce pak lze heslo obnovit zadáním uživatelského jména + obnovovacího klíče + nového hesla. Klíč se po použití automaticky deaktivuje a je potřeba vygenerovat nový.
+- **Bezpečnost**: po změně/resetu hesla se zneplatní existující přihlášení (token version).
+- **Android aplikace**: možnost připojení přes HTTP v LAN (např. `http://192.168.1.133:8090`) i HTTPS pro HA add-on; oprava page crashi při ukládání adresy serveru a přihlášení (navigace na hlavní vlákno); registrace `BoxApp` v manifestu, aby se adresa serveru a session ukládaly.
+- **Hierarchie lokací**: při vytváření lokace lze nově zvolit typ `Místnost`, `Skříň` nebo `Úložné místo`. Skříň/úložné místo se přiřazuje do místnosti, šuplík do skříně; výpis lokací je stromový. Staré lokace bez typu zůstávají na nejvyšší úrovni. Kontrola zabraňuje cyklům v hierarchii.
+
+### Opravy
+- **Háčky**: zvětšení a sjednocení zaškrtávacích políček ve webu (20 px, accent color, větší click target) a v Android aplikaci (celý řádek s textem je kliknutelný, oprava označení vyřízené události ve vzdáleném skeneru).
+- **PWA**: po aktualizaci service workeru se stránka automaticky obnoví, aby se neukazovalo staré UI (např. „nefungující“ tlačítka a háčky) z cache.
+
 ## 1.0.17 (2026-12-16)
 
 ### Změny

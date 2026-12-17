@@ -9,14 +9,18 @@ export function getToken() {
 }
 
 // Normalizace adresy serveru pro nativní mobilní aplikaci:
-// - vynutí https (jediný port add-onu je 8090 s HTTPS),
+// - respektuje zadaný protokol (http pro LAN/PC, https pro HA),
 // - staré HTTP adresy s portem 8092 (předchozí verze) se přepíšou na 8090,
-// - adresa bez protokolu se doplní na https://….
+// - adresa bez protokolu se doplní na http:// u lokálních/192.168/10.x sítí, jinak https://….
 export function normalizeServerUrl(u) {
   let s = String(u || '').trim().replace(/\/+$/, '');
   if (!s) return '';
-  s = s.replace(/^http:\/\//i, 'https://').replace(/:8092$/i, ':8090');
-  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(s)) s = `https://${s}`;
+  s = s.replace(/:8092$/i, ':8090');
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(s)) {
+    const host = s.split('/')[0].split(':')[0].toLowerCase();
+    const local = host === 'localhost' || host === '127.0.0.1' || host.startsWith('10.') || host.startsWith('192.168.') || /^172\.(1[6-9]|2\d|3[0-1])\./.test(host);
+    s = `${local ? 'http' : 'https'}://${s}`;
+  }
   return s;
 }
 

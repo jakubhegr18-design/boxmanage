@@ -930,7 +930,10 @@ private fun AddItemDialog(
                     singleLine = true,
                 )
                 OutlinedTextField(value = unit, onValueChange = { unit = it }, label = { Text("Jednotka") }, singleLine = true)
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { alert = !alert },
+                ) {
                     Text("Upozornit na nízkou zásobu", modifier = Modifier.weight(1f))
                     Checkbox(checked = alert, onCheckedChange = { alert = it })
                 }
@@ -972,7 +975,10 @@ private fun EditItemDialog(
                     singleLine = true,
                 )
                 OutlinedTextField(value = unit, onValueChange = { unit = it }, label = { Text("Jednotka") }, singleLine = true)
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { alert = !alert },
+                ) {
                     Text("Upozornit na nízkou zásobu", modifier = Modifier.weight(1f))
                     Checkbox(checked = alert, onCheckedChange = { alert = it })
                 }

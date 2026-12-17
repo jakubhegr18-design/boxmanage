@@ -26,6 +26,7 @@ import cz.boxmanage.app.data.Store
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -41,7 +42,7 @@ fun ServerScreen(onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Zadejte adresu serveru BoxManage (např. https://192.168.1.10:8090).",
+                "Zadejte adresu serveru BoxManage. Na PC v LAN stačí http (např. http://192.168.1.10:8090), Home Assistant add-on obvykle https (https://192.168.1.10:8090).",
                 style = MaterialTheme.typography.bodyMedium,
             )
             OutlinedTextField(
@@ -49,7 +50,7 @@ fun ServerScreen(onDone: () -> Unit) {
                 onValueChange = { url = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Adresa serveru") },
-                placeholder = { Text("https://192.168.1.10:8090") },
+                placeholder = { Text("http://192.168.1.10:8090") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 singleLine = true,
             )
@@ -58,8 +59,8 @@ fun ServerScreen(onDone: () -> Unit) {
                 onClick = {
                     if (url.isNotBlank()) {
                         saving = true
-                        CoroutineScope(Dispatchers.IO).launch {
-                            Store.setServerUrl(url)
+                        CoroutineScope(Dispatchers.Main).launch {
+                            withContext(Dispatchers.IO) { Store.setServerUrl(url) }
                             onDone()
                         }
                     }
