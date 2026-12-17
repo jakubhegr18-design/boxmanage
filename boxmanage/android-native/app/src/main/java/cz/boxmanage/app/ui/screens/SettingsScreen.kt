@@ -87,7 +87,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
     LaunchedEffect(Unit) { loadRecoveryStatus() }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("V?ce") }) },
+        topBar = { TopAppBar(title = { Text("Více") }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
@@ -96,9 +96,9 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
         ) {
             Card(Modifier.fillMaxWidth().padding(16.dp)) {
                 ListItem(
-                    headlineContent = { Text(state.username.ifEmpty { "?" }, fontWeight = FontWeight.Bold) },
+                    headlineContent = { Text(state.username.ifEmpty { "—" }, fontWeight = FontWeight.Bold) },
                     supportingContent = {
-                        Text("Role: ${state.role.ifEmpty { "?" }}")
+                        Text("Role: ${state.role.ifEmpty { "—" }}")
                     },
                     leadingContent = {
                         Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary)
@@ -109,15 +109,15 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Column {
                     ListItem(
-                        headlineContent = { Text("D?lkov? skener") },
-                        supportingContent = { Text("Vytvo?it QR k?d a sledovat naskenovan? krabice.") },
+                        headlineContent = { Text("Dálkový skener") },
+                        supportingContent = { Text("Vytvořit QR kód a sledovat naskenované krabice.") },
                         leadingContent = {
                             Icon(Icons.Filled.QrCode, null, tint = MaterialTheme.colorScheme.primary)
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     TextButton(onClick = onOpenRemote, modifier = Modifier.align(Alignment.End).padding(end = 8.dp)) {
-                        Text("Otev??t")
+                        Text("Otevřít")
                     }
                 }
             }
@@ -132,7 +132,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
                         },
                     )
                     TextButton(onClick = { serverDialog = true }, modifier = Modifier.align(Alignment.End).padding(end = 8.dp)) {
-                        Text("Zm?nit")
+                        Text("Změnit")
                     }
                 }
             }
@@ -140,14 +140,14 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Column {
                     ListItem(
-                        headlineContent = { Text("Zm?nit heslo") },
-                        supportingContent = { Text("Po zm?n? hesla se ostatn? p?ihl??en? odhl?s?.") },
+                        headlineContent = { Text("Změnit heslo") },
+                        supportingContent = { Text("Po změně hesla se ostatní přihlášení odhlásí.") },
                         leadingContent = {
                             Icon(Icons.Default.Lock, null, tint = MaterialTheme.colorScheme.primary)
                         },
                     )
                     TextButton(onClick = { passwordDialog = true }, modifier = Modifier.align(Alignment.End).padding(end = 8.dp)) {
-                        Text("Zm?nit")
+                        Text("Změnit")
                     }
                 }
             }
@@ -155,15 +155,15 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Column {
                     ListItem(
-                        headlineContent = { Text("Obnovovac? kl??") },
+                        headlineContent = { Text("Obnovovací klíč") },
                         supportingContent = {
                             val s = rkStatus
                             val statusText = when {
-                                s == null -> "Na??t?m stav?"
-                                s.active -> "Aktivn?" + (s.createdAt?.let { " (vytvo?en $it)" } ?: "")
+                                s == null -> "Načítám stav…"
+                                s.active -> "Aktivní" + (s.createdAt?.let { " (vytvořen $it)" } ?: "")
                                 else -> "Nenastaven"
                             }
-                            Text("Jednor?zov? kl?? pro obnovu zapomenut?ho hesla. $statusText")
+                            Text("Jednorázový klíč pro obnovu zapomenutého hesla. $statusText")
                         },
                         leadingContent = {
                             Icon(Icons.Default.Key, null, tint = MaterialTheme.colorScheme.primary)
@@ -172,7 +172,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
 
                     generatedKey?.let { gk ->
                         Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                            Text("Nov? obnovovac? kl?? (ulo? si ho te?):", style = MaterialTheme.typography.labelLarge)
+                            Text("Nový obnovovací klíč (ulož si ho teď):", style = MaterialTheme.typography.labelLarge)
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 gk.key,
@@ -182,16 +182,16 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "Kl?? se po pou?it? deaktivuje. Po p?ihl??en? si vygeneruj nov?. Na webu si ho m??e? i vytisknout na A4.",
+                                "Klíč se po použití deaktivuje. Po přihlášení si vygeneruj nový. Na webu si ho můžeš i vytisknout na A4.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.outline,
                             )
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                 TextButton(onClick = {
                                     clipboard.setText(AnnotatedString(gk.key))
-                                    scope.launch { snackbar.showSnackbar("Kl?? zkop?rov?n do schr?nky.") }
-                                }) { Text("Kop?rovat") }
-                                TextButton(onClick = { generatedKey = null }) { Text("Skr?t") }
+                                    scope.launch { snackbar.showSnackbar("Klíč zkopírován do schránky.") }
+                                }) { Text("Kopírovat") }
+                                TextButton(onClick = { generatedKey = null }) { Text("Skrýt") }
                             }
                         }
                     }
@@ -204,7 +204,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
                             TextButton(onClick = { recoveryDeactivateDialog = true }) { Text("Deaktivovat") }
                         }
                         TextButton(onClick = { recoveryDialog = true }) {
-                            Text(if (rkStatus?.active == true) "Vygenerovat nov?" else "Vygenerovat")
+                            Text(if (rkStatus?.active == true) "Vygenerovat nový" else "Vygenerovat")
                         }
                     }
                 }
@@ -213,7 +213,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
             Card(Modifier.fillMaxWidth().padding(16.dp)) {
                 Column {
                     ListItem(
-                        headlineContent = { Text("Odhl?sit se") },
+                        headlineContent = { Text("Odhlásit se") },
                         leadingContent = {
                             Icon(Icons.Default.Logout, null, tint = MaterialTheme.colorScheme.error)
                         },
@@ -221,7 +221,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
                     TextButton(onClick = {
                         CoroutineScope(Dispatchers.IO).launch { Store.clearSession() }
                     }, modifier = Modifier.align(Alignment.End).padding(end = 8.dp)) {
-                        Text("Odhl?sit", color = MaterialTheme.colorScheme.error)
+                        Text("Odhlásit", color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -236,7 +236,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
             onSave = { url ->
                 CoroutineScope(Dispatchers.IO).launch {
                     Store.setServerUrl(url)
-                    scope.launch { snackbar.showSnackbar("Adresa serveru ulo?ena.") }
+                    scope.launch { snackbar.showSnackbar("Adresa serveru uložena.") }
                 }
                 serverDialog = false
             },
@@ -261,7 +261,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
                             withContext(Dispatchers.IO) { Store.updateToken(r.token) }
                         }
                         passwordDialog = false
-                        scope.launch { snackbar.showSnackbar("Heslo zm?n?no. Ostatn? p?ihl??en? byla odhl??ena.") }
+                        scope.launch { snackbar.showSnackbar("Heslo změněno. Ostatní přihlášení byla odhlášena.") }
                     } catch (e: Exception) {
                         scope.launch { snackbar.showSnackbar(humanMessage(e)) }
                     }
@@ -284,7 +284,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
                         generatedKey = r
                         rkStatus = RecoveryKeyStatus(active = true, createdAt = r.createdAt)
                         recoveryDialog = false
-                        scope.launch { snackbar.showSnackbar("Obnovovac? kl?? byl vygenerov?n. Ulo? si ho.") }
+                        scope.launch { snackbar.showSnackbar("Obnovovací klíč byl vygenerován. Ulož si ho.") }
                     } catch (e: Exception) {
                         scope.launch { snackbar.showSnackbar(humanMessage(e)) }
                     }
@@ -307,7 +307,7 @@ fun SettingsScreen(onOpenRemote: () -> Unit) {
                         generatedKey = null
                         rkStatus = RecoveryKeyStatus(active = false, createdAt = null)
                         recoveryDeactivateDialog = false
-                        scope.launch { snackbar.showSnackbar("Obnovovac? kl?? byl deaktivov?n.") }
+                        scope.launch { snackbar.showSnackbar("Obnovovací klíč byl deaktivován.") }
                     } catch (e: Exception) {
                         scope.launch { snackbar.showSnackbar(humanMessage(e)) }
                     }
@@ -336,9 +336,9 @@ private fun ServerEditDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onSave(url) }, enabled = url.isNotBlank()) { Text("Ulo?it") }
+            TextButton(onClick = { onSave(url) }, enabled = url.isNotBlank()) { Text("Uložit") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zru?it") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
     )
 }
 
@@ -351,20 +351,20 @@ private fun PasswordDialog(
     var newPw by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Zm?nit heslo") },
+        title = { Text("Změnit heslo") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = current,
                     onValueChange = { current = it },
-                    label = { Text("Sou?asn? heslo") },
+                    label = { Text("Současné heslo") },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = newPw,
                     onValueChange = { newPw = it },
-                    label = { Text("Nov? heslo") },
+                    label = { Text("Nové heslo") },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                 )
@@ -374,9 +374,9 @@ private fun PasswordDialog(
             TextButton(
                 onClick = { onSave(current, newPw) },
                 enabled = current.isNotBlank() && newPw.isNotBlank(),
-            ) { Text("Ulo?it") }
+            ) { Text("Uložit") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zru?it") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
     )
 }
 
@@ -388,14 +388,14 @@ private fun RecoveryGenerateDialog(
     var current by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Vygenerovat obnovovac? kl??") },
+        title = { Text("Vygenerovat obnovovací klíč") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Kl?? se zobraz? jen jednou. Ulo? si ho nebo ho vytiskni z webu (A4).")
+                Text("Klíč se zobrazí jen jednou. Ulož si ho nebo ho vytiskni z webu (A4).")
                 OutlinedTextField(
                     value = current,
                     onValueChange = { current = it },
-                    label = { Text("Sou?asn? heslo (pro potvrzen?)") },
+                    label = { Text("Současné heslo (pro potvrzení)") },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                 )
@@ -404,7 +404,7 @@ private fun RecoveryGenerateDialog(
         confirmButton = {
             TextButton(onClick = { onGenerate(current) }, enabled = current.isNotBlank()) { Text("Vygenerovat") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zru?it") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
     )
 }
 
@@ -416,14 +416,14 @@ private fun RecoveryDeactivateDialog(
     var current by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Deaktivovat obnovovac? kl??") },
+        title = { Text("Deaktivovat obnovovací klíč") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Po deaktivaci nebude mo?n? obnovit heslo t?mto kl??em.")
+                Text("Po deaktivaci nebude možné obnovit heslo tímto klíčem.")
                 OutlinedTextField(
                     value = current,
                     onValueChange = { current = it },
-                    label = { Text("Sou?asn? heslo (pro potvrzen?)") },
+                    label = { Text("Současné heslo (pro potvrzení)") },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                 )
@@ -432,6 +432,6 @@ private fun RecoveryDeactivateDialog(
         confirmButton = {
             TextButton(onClick = { onConfirm(current) }, enabled = current.isNotBlank()) { Text("Deaktivovat") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zru?it") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
     )
 }

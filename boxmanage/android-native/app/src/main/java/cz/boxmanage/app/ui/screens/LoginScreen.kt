@@ -84,7 +84,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                 onLoggedIn()
             } catch (e: ApiException) {
                 loading = false
-                error = if (e.status == 401) "Nespr?vn? u?ivatelsk? jm?no nebo heslo."
+                error = if (e.status == 401) "Nesprávné uživatelské jméno nebo heslo."
                 else humanMessage(e)
             } catch (e: Exception) {
                 loading = false
@@ -98,15 +98,15 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
         rkError = null
         rkMsg = null
         if (rkUser.isBlank() || rkKey.isBlank() || rkNew.isBlank()) {
-            rkError = "Vypl? u?ivatelsk? jm?no, obnovovac? kl?? i nov? heslo."
+            rkError = "Vyplň uživatelské jméno, obnovovací klíč i nové heslo."
             return
         }
         if (rkNew != rkNew2) {
-            rkError = "Nov? hesla se neshoduj?."
+            rkError = "Nová hesla se neshodují."
             return
         }
         if (rkNew.length < 4) {
-            rkError = "Heslo mus? m?t alespo? 4 znaky."
+            rkError = "Heslo musí mít alespoň 4 znaky."
             return
         }
         rkBusy = true
@@ -123,7 +123,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     )
                 }
                 rkBusy = false
-                rkMsg = r.message.ifBlank { "Heslo bylo zm?n?no. P?ihlas se a vygeneruj si nov? obnovovac? kl??." }
+                rkMsg = r.message.ifBlank { "Heslo bylo změněno. Přihlas se a vygeneruj si nový obnovovací klíč." }
                 rkKey = ""
                 rkNew = ""
                 rkNew2 = ""
@@ -137,14 +137,14 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(if (mode == "login") "P?ihl??en?" else "Obnova hesla") }) },
+        topBar = { TopAppBar(title = { Text(if (mode == "login") "Přihlášení" else "Obnova hesla") }) },
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "P?ipojeno k ${Store.state.value.serverUrl}",
+                "Připojeno k ${Store.state.value.serverUrl}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
             )
@@ -154,7 +154,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     value = username,
                     onValueChange = { username = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("U?ivatelsk? jm?no") },
+                    label = { Text("Uživatelské jméno") },
                     leadingIcon = { Icon(Icons.Default.Person, null) },
                     singleLine = true,
                 )
@@ -180,7 +180,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     if (loading) {
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
-                        Text("P?ihl?sit se")
+                        Text("Přihlásit se")
                     }
                 }
                 TextButton(onClick = {
@@ -190,18 +190,18 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     rkMsg = null
                     error = null
                 }) {
-                    Text("Zapomenut? heslo? Obnovit pomoc? kl??e")
+                    Text("Zapomenuté heslo? Obnovit pomocí klíče")
                 }
             } else {
                 Text(
-                    "Zadej u?ivatelsk? jm?no, obnovovac? kl?? (z vyti?t?n?ho A4 listu) a nov? heslo. Kl?? se po pou?it? deaktivuje.",
+                    "Zadej uživatelské jméno, obnovovací klíč (z vytištěného A4 listu) a nové heslo. Klíč se po použití deaktivuje.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedTextField(
                     value = rkUser,
                     onValueChange = { rkUser = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("U?ivatelsk? jm?no") },
+                    label = { Text("Uživatelské jméno") },
                     leadingIcon = { Icon(Icons.Default.Person, null) },
                     singleLine = true,
                 )
@@ -209,7 +209,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     value = rkKey,
                     onValueChange = { rkKey = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Obnovovac? kl??") },
+                    label = { Text("Obnovovací klíč") },
                     placeholder = { Text("BM-XXXXX-XXXXX-XXXXX-XXXXX") },
                     leadingIcon = { Icon(Icons.Default.Key, null) },
                     singleLine = true,
@@ -218,7 +218,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     value = rkNew,
                     onValueChange = { rkNew = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nov? heslo") },
+                    label = { Text("Nové heslo") },
                     leadingIcon = { Icon(Icons.Default.Lock, null) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -228,7 +228,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     value = rkNew2,
                     onValueChange = { rkNew2 = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nov? heslo znovu") },
+                    label = { Text("Nové heslo znovu") },
                     leadingIcon = { Icon(Icons.Default.Lock, null) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -253,7 +253,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     }
                 }
                 TextButton(onClick = { mode = "login"; error = null }) {
-                    Text("Zp?t na p?ihl??en?")
+                    Text("Zpět na přihlášení")
                 }
             }
         }

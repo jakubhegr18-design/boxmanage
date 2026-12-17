@@ -40,7 +40,7 @@ function rateLimitReset(req, res, next) {
   }
   entry.count += 1;
   if (entry.count > limit) {
-    return res.status(429).json({ error: 'P??li? mnoho pokus?. Zkuste to znovu pozd?ji.' });
+    return res.status(429).json({ error: 'Příliš mnoho pokusů. Zkuste to znovu později.' });
   }
   return next();
 }
@@ -50,7 +50,7 @@ router.post('/login', (req, res) => {
   if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username.toLowerCase().trim());
   if (!user || !bcrypt.compareSync(password, user.password_hash)) {
-    return res.status(401).json({ error: '?patn? u?ivatelsk? jm?no nebo heslo' });
+    return res.status(401).json({ error: 'Špatné uživatelské jméno nebo heslo' });
   }
   res.json({ token: signToken(user), user: publicUser(user) });
 });
@@ -62,10 +62,10 @@ router.get('/me', requireAuth, (req, res) => {
 router.post('/register', requireAuth, requireAdmin, (req, res) => {
   const { username, password, role } = req.body || {};
   if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
-  if (String(password).length < 4) return res.status(400).json({ error: 'Heslo mus? m?t alespo? 4 znaky' });
+  if (String(password).length < 4) return res.status(400).json({ error: 'Heslo musí mít alespoň 4 znaky' });
   const name = String(username).toLowerCase().trim();
   const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(name);
-  if (existing) return res.status(409).json({ error: 'U?ivatel u? existuje' });
+  if (existing) return res.status(409).json({ error: 'Uživatel už existuje' });
   const hash = bcrypt.hashSync(String(password), 10);
   const r = db.prepare('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)')
     .run(name, hash, role === 'admin' ? 'admin' : 'user');
@@ -76,9 +76,9 @@ router.patch('/password', requireAuth, (req, res) => {
   const { currentPassword, newPassword } = req.body || {};
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
   if (!user || !bcrypt.compareSync(String(currentPassword || ''), user.password_hash)) {
-    return res.status(400).json({ error: 'Sou?asn? heslo je ?patn?' });
+    return res.status(400).json({ error: 'Současné heslo je špatně' });
   }
-  if (!newPassword || String(newPassword).length < 4) return res.status(400).json({ error: 'Heslo mus? m?t alespo? 4 znaky' });
+  if (!newPassword || String(newPassword).length < 4) return res.status(400).json({ error: 'Heslo musí mít alespoň 4 znaky' });
   db.prepare("UPDATE users SET password_hash = ?, token_version = COALESCE(token_version,0) + 1 WHERE id = ?")
     .run(bcrypt.hashSync(String(newPassword), 10), req.user.id);
   const updated = db.prepare('SELECT id, username, role, created_at FROM users WHERE id = ?').get(req.user.id);
@@ -89,14 +89,14 @@ router.patch('/username', requireAuth, (req, res) => {
   const { currentPassword, newUsername } = req.body || {};
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
   if (!user || !bcrypt.compareSync(String(currentPassword || ''), user.password_hash)) {
-    return res.status(400).json({ error: 'Sou?asn? heslo je ?patn?' });
+    return res.status(400).json({ error: 'Současné heslo je špatně' });
   }
   const name = String(newUsername || '').toLowerCase().trim();
-  if (!name) return res.status(400).json({ error: 'U?ivatelsk? jm?no je povinn?' });
-  if (name.length > 50) return res.status(400).json({ error: 'U?ivatelsk? jm?no je moc dlouh? (max 50 znak?)' });
+  if (!name) return res.status(400).json({ error: 'Uživatelské jméno je povinné' });
+  if (name.length > 50) return res.status(400).json({ error: 'Uživatelské jméno je moc dlouhé (max 50 znaků)' });
   if (name === user.username) return res.json(publicUser({ id: user.id, username: user.username, role: user.role, created_at: user.created_at }));
   const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(name);
-  if (existing) return res.status(409).json({ error: 'Toto u?ivatelsk? jm?no u? pou??v? jin? ??et' });
+  if (existing) return res.status(409).json({ error: 'Toto uživatelské jméno už používá jiný účet' });
   db.prepare('UPDATE users SET username = ? WHERE id = ?').run(name, req.user.id);
   res.json(publicUser(db.prepare('SELECT id, username, role, created_at FROM users WHERE id = ?').get(req.user.id)));
 });
@@ -112,7 +112,7 @@ router.post('/recovery-key', requireAuth, (req, res) => {
   const { currentPassword } = req.body || {};
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
   if (!user || !bcrypt.compareSync(String(currentPassword || ''), user.password_hash)) {
-    return res.status(400).json({ error: 'Sou?asn? heslo je ?patn?' });
+    return res.status(400).json({ error: 'Současné heslo je špatně' });
   }
   const key = generateRecoveryKey();
   const hash = bcrypt.hashSync(normalizeRecoveryKey(key), 10);
@@ -127,7 +127,7 @@ router.delete('/recovery-key', requireAuth, (req, res) => {
   const { currentPassword } = req.body || {};
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
   if (!user || !bcrypt.compareSync(String(currentPassword || ''), user.password_hash)) {
-    return res.status(400).json({ error: 'Sou?asn? heslo je ?patn?' });
+    return res.status(400).json({ error: 'Současné heslo je špatně' });
   }
   db.prepare('UPDATE users SET recovery_key_hash = NULL, recovery_key_created_at = NULL WHERE id = ?').run(req.user.id);
   res.json({ ok: true });
@@ -139,18 +139,18 @@ router.post('/password/reset', rateLimitReset, (req, res) => {
   const name = String(username || '').toLowerCase().trim();
   const keyNorm = normalizeRecoveryKey(recoveryKey);
   if (!name || !keyNorm || !newPassword) {
-    return res.status(400).json({ error: 'Vypl? u?ivatelsk? jm?no, obnovovac? kl?? a nov? heslo' });
+    return res.status(400).json({ error: 'Vyplň uživatelské jméno, obnovovací klíč a nové heslo' });
   }
-  if (String(newPassword).length < 4) return res.status(400).json({ error: 'Heslo mus? m?t alespo? 4 znaky' });
+  if (String(newPassword).length < 4) return res.status(400).json({ error: 'Heslo musí mít alespoň 4 znaky' });
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(name);
   // Generic error to avoid leaking whether username/key exists.
-  const invalid = () => res.status(400).json({ error: 'Neplatn? u?ivatelsk? jm?no nebo obnovovac? kl??' });
+  const invalid = () => res.status(400).json({ error: 'Neplatné uživatelské jméno nebo obnovovací klíč' });
   if (!user || !user.recovery_key_hash) return invalid();
   if (!bcrypt.compareSync(keyNorm, user.recovery_key_hash)) return invalid();
 
   db.prepare("UPDATE users SET password_hash = ?, recovery_key_hash = NULL, recovery_key_created_at = NULL, token_version = COALESCE(token_version,0) + 1 WHERE id = ?")
     .run(bcrypt.hashSync(String(newPassword), 10), user.id);
-  res.json({ ok: true, message: 'Heslo bylo zm?n?no. P?ihlas se a vygeneruj si nov? obnovovac? kl??.' });
+  res.json({ ok: true, message: 'Heslo bylo změněno. Přihlas se a vygeneruj si nový obnovovací klíč.' });
 });
 
 router.get('/users', requireAuth, requireAdmin, (req, res) => {
@@ -161,23 +161,23 @@ router.get('/users', requireAuth, requireAdmin, (req, res) => {
 router.patch('/users/:id', requireAuth, requireAdmin, (req, res) => {
   const id = Number(req.params.id);
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-  if (!user) return res.status(404).json({ error: 'U?ivatel nenalezen' });
+  if (!user) return res.status(404).json({ error: 'Uživatel nenalezen' });
   const { role, password, username } = req.body || {};
   if (username !== undefined && username !== null && String(username).trim() !== '' && String(username).trim() !== user.username) {
     const name = String(username).toLowerCase().trim();
     const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(name);
-    if (existing && existing.id !== id) return res.status(409).json({ error: 'Toto u?ivatelsk? jm?no u? pou??v? jin? ??et' });
+    if (existing && existing.id !== id) return res.status(409).json({ error: 'Toto uživatelské jméno už používá jiný účet' });
     db.prepare('UPDATE users SET username = ? WHERE id = ?').run(name, id);
   }
   if (role && role !== user.role) {
     if (user.role === 'admin' && role !== 'admin') {
       const admins = db.prepare('SELECT COUNT(*) AS c FROM users WHERE role = ?').get('admin').c;
-      if (admins <= 1) return res.status(400).json({ error: 'Nelze odebrat admina, je posledn?' });
+      if (admins <= 1) return res.status(400).json({ error: 'Nelze odebrat admina, je poslední' });
     }
     db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, id);
   }
   if (password) {
-    if (String(password).length < 4) return res.status(400).json({ error: 'Heslo mus? m?t alespo? 4 znaky' });
+    if (String(password).length < 4) return res.status(400).json({ error: 'Heslo musí mít alespoň 4 znaky' });
     // Admin-set password also invalidates existing sessions for that user.
     db.prepare("UPDATE users SET password_hash = ?, token_version = COALESCE(token_version,0) + 1 WHERE id = ?")
       .run(bcrypt.hashSync(String(password), 10), id);
@@ -187,12 +187,12 @@ router.patch('/users/:id', requireAuth, requireAdmin, (req, res) => {
 
 router.delete('/users/:id', requireAuth, requireAdmin, (req, res) => {
   const id = Number(req.params.id);
-  if (id === req.user.id) return res.status(400).json({ error: 'Nelze smazat s?m sebe' });
+  if (id === req.user.id) return res.status(400).json({ error: 'Nelze smazat sám sebe' });
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-  if (!user) return res.status(404).json({ error: 'U?ivatel nenalezen' });
+  if (!user) return res.status(404).json({ error: 'Uživatel nenalezen' });
   if (user.role === 'admin') {
     const admins = db.prepare('SELECT COUNT(*) AS c FROM users WHERE role = ?').get('admin').c;
-    if (admins <= 1) return res.status(400).json({ error: 'Nelze smazat posledn?ho admina' });
+    if (admins <= 1) return res.status(400).json({ error: 'Nelze smazat posledního admina' });
   }
   db.prepare('DELETE FROM users WHERE id = ?').run(id);
   res.json({ ok: true });

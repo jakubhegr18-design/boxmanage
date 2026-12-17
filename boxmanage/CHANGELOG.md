@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.19 (2026-12-17)
+
+### Opravy
+- **České znaky v UI**: opraveny texty, které se v 1.0.18 zobrazovaly jako otazníky (např. „Obnovovac? kl??“ → „Obnovovací klíč“). Oprava se týká webu, Android aplikace i chybových hlášek serveru.
+
 ## 1.0.18 (2026-12-17)
 
 ### Novinky

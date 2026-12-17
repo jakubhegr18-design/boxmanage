@@ -44,24 +44,24 @@ export default function Login() {
   function saveServer() {
     setServerError(''); setServerMsg('');
     setApiBase(server);
-    setServerMsg('Adresa ulo?ena.');
+    setServerMsg('Adresa uložena.');
   }
 
   async function testServer() {
     setServerError(''); setServerMsg('');
     const base = normalizeServerUrl(server);
     if (!base) {
-      setServerError('Zadej adresu serveru, nap?. https://192.0.2.10:8090');
+      setServerError('Zadej adresu serveru, např. https://192.0.2.10:8090');
       return;
     }
     setTesting(true);
     try {
       const res = await fetch(base + '/api/auth/me');
-      if (res.status === 401) setServerMsg('Spojen? OK ? server je dostupn?, m??e? se p?ihl?sit.');
-      else if (res.ok) setServerMsg('Spojen? OK.');
-      else setServerError(`Server odpov?d?l: ${res.status}`);
+      if (res.status === 401) setServerMsg('Spojení OK — server je dostupný, můžeš se přihlásit.');
+      else if (res.ok) setServerMsg('Spojení OK.');
+      else setServerError(`Server odpověděl: ${res.status}`);
     } catch (err) {
-      setServerError(`Nelze se p?ipojit: ${err.message}`);
+      setServerError(`Nelze se připojit: ${err.message}`);
     } finally {
       setTesting(false);
     }
@@ -71,15 +71,15 @@ export default function Login() {
     e.preventDefault();
     setRkError(''); setRkMsg('');
     if (!rkUser.trim() || !rkKey.trim() || !rkNew) {
-      setRkError('Vypl? u?ivatelsk? jm?no, obnovovac? kl?? i nov? heslo.');
+      setRkError('Vyplň uživatelské jméno, obnovovací klíč i nové heslo.');
       return;
     }
     if (rkNew !== rkNew2) {
-      setRkError('Nov? hesla se neshoduj?.');
+      setRkError('Nová hesla se neshodují.');
       return;
     }
     if (rkNew.length < 4) {
-      setRkError('Heslo mus? m?t alespo? 4 znaky.');
+      setRkError('Heslo musí mít alespoň 4 znaky.');
       return;
     }
     setRkBusy(true);
@@ -88,7 +88,7 @@ export default function Login() {
         method: 'POST',
         body: { username: rkUser.trim(), recoveryKey: rkKey.trim(), newPassword: rkNew },
       });
-      setRkMsg(r.message || 'Heslo bylo zm?n?no. P?ihlas se a vygeneruj si nov? obnovovac? kl??.');
+      setRkMsg(r.message || 'Heslo bylo změněno. Přihlas se a vygeneruj si nový obnovovací klíč.');
       setRkKey(''); setRkNew(''); setRkNew2('');
       setUsername(rkUser.trim());
       setPassword('');
@@ -106,7 +106,7 @@ export default function Login() {
           <BrandMark size={64} />
         </div>
         <h1>BoxManage</h1>
-        <p className="muted">Inventura krabic s QR k?dy</p>
+        <p className="muted">Inventura krabic s QR kódy</p>
 
         {mode === 'login' ? (
           <>
@@ -115,7 +115,7 @@ export default function Login() {
                 <span className="f-ico"><UserIcon size={18} /></span>
                 <input
                   className="input"
-                  placeholder="U?ivatelsk? jm?no"
+                  placeholder="Uživatelské jméno"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   autoFocus
@@ -135,30 +135,30 @@ export default function Login() {
               </div>
               {error && <div className="alert alert-error">{error}</div>}
               <button className="btn btn-primary btn-lg" type="submit" disabled={busy}>
-                {busy ? 'P?ihla?uji?' : 'P?ihl?sit se'}
+                {busy ? 'Přihlašuji se…' : 'Přihlásit se'}
               </button>
             </form>
             <button type="button" className="link-btn" onClick={() => { setMode('reset'); setRkError(''); setRkMsg(''); setRkUser(username); }}>
-              Zapomenut? heslo? Obnovit pomoc? kl??e
+              Zapomenuté heslo? Obnovit pomocí klíče
             </button>
           </>
         ) : (
           <>
             <form onSubmit={submitReset}>
               <p className="muted" style={{ marginTop: 8, textAlign: 'left', fontSize: 14 }}>
-                Zadej u?ivatelsk? jm?no, obnovovac? kl?? (z vyti?t?n?ho A4 listu) a nov? heslo. Kl?? se po pou?it? deaktivuje.
+                Zadej uživatelské jméno, obnovovací klíč (z vytištěného A4 listu) a nové heslo. Klíč se po použití deaktivuje.
               </p>
               <div className="field">
                 <span className="f-ico"><UserIcon size={18} /></span>
                 <input
                   className="input"
-                  placeholder="U?ivatelsk? jm?no"
+                  placeholder="Uživatelské jméno"
                   value={rkUser}
                   onChange={(e) => setRkUser(e.target.value)}
                   autoComplete="username"
                 />
               </div>
-              <label className="label" style={{ textAlign: 'left' }}>Obnovovac? kl??</label>
+              <label className="label" style={{ textAlign: 'left' }}>Obnovovací klíč</label>
               <input
                 className="input"
                 placeholder="BM-XXXXX-XXXXX-XXXXX-XXXXX"
@@ -167,20 +167,20 @@ export default function Login() {
                 autoCapitalize="characters"
                 spellCheck={false}
               />
-              <label className="label" style={{ textAlign: 'left' }}>Nov? heslo</label>
+              <label className="label" style={{ textAlign: 'left' }}>Nové heslo</label>
               <input
                 className="input"
                 type="password"
-                placeholder="Nov? heslo"
+                placeholder="Nové heslo"
                 value={rkNew}
                 onChange={(e) => setRkNew(e.target.value)}
                 autoComplete="new-password"
               />
-              <label className="label" style={{ textAlign: 'left' }}>Nov? heslo znovu</label>
+              <label className="label" style={{ textAlign: 'left' }}>Nové heslo znovu</label>
               <input
                 className="input"
                 type="password"
-                placeholder="Nov? heslo znovu"
+                placeholder="Nové heslo znovu"
                 value={rkNew2}
                 onChange={(e) => setRkNew2(e.target.value)}
                 autoComplete="new-password"
@@ -188,11 +188,11 @@ export default function Login() {
               {rkError && <div className="alert alert-error">{rkError}</div>}
               {rkMsg && <div className="alert alert-info">{rkMsg}</div>}
               <button className="btn btn-primary btn-lg" type="submit" disabled={rkBusy}>
-                {rkBusy ? 'Ov??uji?' : 'Obnovit heslo'}
+                {rkBusy ? 'Ověřuji…' : 'Obnovit heslo'}
               </button>
             </form>
             <button type="button" className="link-btn" onClick={() => { setMode('login'); setError(''); }}>
-              Zp?t na p?ihl??en?
+              Zpět na přihlášení
             </button>
           </>
         )}
@@ -200,7 +200,7 @@ export default function Login() {
         {isNative() && (
           <div className="login-server">
             <h2><SettingsIcon size={15} /> Adresa serveru</h2>
-            <p className="muted small">V mobiln? aplikaci se BoxManage p?ipojuje na adresu add-onu, nap?. <code>https://192.0.2.10:8090</code>. Vypl?, ulo? a pak se p?ihlas.</p>
+            <p className="muted small">V mobilní aplikaci se BoxManage připojuje na adresu add-onu, např. <code>https://192.0.2.10:8090</code>. Vyplň, ulož a pak se přihlas.</p>
             <input
               className="input"
               placeholder="https://192.0.2.10:8090"
@@ -212,16 +212,16 @@ export default function Login() {
             {serverError && <div className="alert alert-error">{serverError}</div>}
             {serverMsg && <div className="alert alert-info">{serverMsg}</div>}
             <div className="row">
-              <button className="btn" type="button" onClick={saveServer}>Ulo?it adresu</button>
+              <button className="btn" type="button" onClick={saveServer}>Uložit adresu</button>
               <button className="btn" type="button" onClick={testServer} disabled={testing}>
-                {testing ? 'Testuji?' : 'Otestovat'}
+                {testing ? 'Testuji…' : 'Otestovat'}
               </button>
             </div>
           </div>
         )}
 
         <p className="login-foot">
-          V?choz? ??et: <code>admin</code> / <code>admin</code> ? zm?? ho v Nastaven?.
+          Výchozí účet: <code>admin</code> / <code>admin</code> — změň ho v Nastavení.
         </p>
       </div>
     </div>

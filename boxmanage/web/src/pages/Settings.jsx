@@ -47,7 +47,7 @@ export default function Settings() {
     try {
       const r = await api('/api/auth/password', { method: 'PATCH', body: { currentPassword, newPassword } });
       if (r.token) setToken(r.token);
-      setMsg('Heslo zm?n?no. Ostatn? p?ihl??en? byla odhl??ena.');
+      setMsg('Heslo změněno. Ostatní přihlášení byla odhlášena.');
       setCurrentPassword(''); setNewPassword('');
     } catch (err) { setError(err.message); }
   }
@@ -58,7 +58,7 @@ export default function Settings() {
     try {
       const u = await api('/api/auth/username', { method: 'PATCH', body: { currentPassword: namePassword, newUsername } });
       await refresh();
-      setMsg(`U?ivatelsk? jm?no zm?n?no na "${u.username}".`);
+      setMsg(`Uživatelské jméno změněno na "${u.username}".`);
       setNamePassword(''); setNewUsername('');
     } catch (err) { setError(err.message); }
   }
@@ -66,7 +66,7 @@ export default function Settings() {
   function saveApiUrl() {
     setApiMsg(''); setApiError('');
     setApiBase(apiUrl);
-    setApiMsg('Adresa ulo?ena.');
+    setApiMsg('Adresa uložena.');
   }
 
   async function testApi() {
@@ -76,7 +76,7 @@ export default function Settings() {
     setApiBase(apiUrl);
     try {
       const me = await api('/api/auth/me');
-      setApiMsg(`Spojen? OK ? p?ihl??en jako ${me.username}.`);
+      setApiMsg(`Spojení OK — přihlášen jako ${me.username}.`);
     } catch (err) {
       setApiError(err.message);
     } finally {
@@ -94,7 +94,7 @@ export default function Settings() {
         body: { enabled: tg.enabled, chatId: tg.chatId, token: tg.token },
       });
       setTg({ ...s.telegram, token: '' });
-      setTgMsg('Nastaven? Telegramu ulo?eno.');
+      setTgMsg('Nastavení Telegramu uloženo.');
     } catch (err) { setTgError(err.message); }
   }
 
@@ -102,7 +102,7 @@ export default function Settings() {
     setTgMsg(''); setTgError(''); setTgTesting(true);
     try {
       const r = await api('/api/settings/telegram/test', { method: 'POST' });
-      if (r.ok) setTgMsg('Testovac? zpr?va odesl?na.');
+      if (r.ok) setTgMsg('Testovací zpráva odeslána.');
       else setTgError(r.error || 'Test selhal.');
     } catch (err) { setTgError(err.message); }
     finally { setTgTesting(false); }
@@ -114,7 +114,7 @@ export default function Settings() {
     try {
       const s = await api('/api/settings/labels', { method: 'PUT', body: lbl });
       setLbl(s.labels);
-      setLblMsg('Nastaven? ?t?tku ulo?eno.');
+      setLblMsg('Nastavení štítku uloženo.');
     } catch (err) { setLblError(err.message); }
   }
 
@@ -126,7 +126,7 @@ export default function Settings() {
       setGeneratedKey(r);
       setRkStatus({ active: true, created_at: r.created_at });
       setRkPassword('');
-      setRkMsg('Obnovovac? kl?? byl vygenerov?n. Vytiskni si ho te? ? znovu se nezobraz?.');
+      setRkMsg('Obnovovací klíč byl vygenerován. Vytiskni si ho teď – znovu se nezobrazí.');
       try {
         const url = await QRCode.toDataURL(r.key, { errorCorrectionLevel: 'M', margin: 1, width: 260 });
         setRkQr(url);
@@ -136,7 +136,7 @@ export default function Settings() {
   }
 
   async function deactivateRecoveryKey() {
-    if (!window.confirm('Deaktivovat obnovovac? kl??? Obnova hesla pak nebude t?mto kl??em mo?n?.')) return;
+    if (!window.confirm('Deaktivovat obnovovací klíč? Obnova hesla pak nebude tímto klíčem možná.')) return;
     setRkMsg(''); setRkError(''); setRkBusy(true);
     try {
       await api('/api/auth/recovery-key', { method: 'DELETE', body: { currentPassword: rkPassword } });
@@ -144,7 +144,7 @@ export default function Settings() {
       setGeneratedKey(null);
       setRkQr('');
       setRkPassword('');
-      setRkMsg('Obnovovac? kl?? byl deaktivov?n.');
+      setRkMsg('Obnovovací klíč byl deaktivován.');
     } catch (err) { setRkError(err.message); }
     finally { setRkBusy(false); }
   }
@@ -152,11 +152,11 @@ export default function Settings() {
   function printRecoveryKey() {
     if (!generatedKey) return;
     const w = window.open('', '_blank', 'width=900,height=900');
-    if (!w) { setRkError('Prohl??e? zablokoval okno tisku. Povol vyskakovac? okna.'); return; }
+    if (!w) { setRkError('Prohlížeč zablokoval okno tisku. Povol vyskakovací okna.'); return; }
     const date = new Date(generatedKey.created_at || Date.now()).toLocaleString('cs-CZ');
     const safeUser = String(generatedKey.username || '').replace(/[<>&"]/g, (c) => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
     const safeKey = String(generatedKey.key || '');
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>BoxManage ? obnovovac? kl??</title>
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>BoxManage – obnovovací klíč</title>
       <style>
         body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:24mm;}
         .sheet{max-width:170mm;margin:0 auto;border:2px solid #111;border-radius:10px;padding:18mm 16mm;}
@@ -177,26 +177,26 @@ export default function Settings() {
         @media print{body{padding:0;}.sheet{border-width:1.5px;}}
       </style></head><body>
       <div class="sheet">
-        <h1>BoxManage ? obnovovac? kl??</h1>
-        <p class="sub">Jednor?zov? kl?? pro obnovu zapomenut?ho hesla</p>
-        <div class="label">??et</div>
+        <h1>BoxManage – obnovovací klíč</h1>
+        <p class="sub">Jednorázový klíč pro obnovu zapomenutého hesla</p>
+        <div class="label">Účet</div>
         <div class="user">${safeUser}</div>
-        <div class="label">Obnovovac? kl??</div>
+        <div class="label">Obnovovací klíč</div>
         <div class="key">${safeKey}</div>
         <div class="row">
-          <div class="qr">${rkQr ? `<img src="${rkQr}" alt="QR" /><div class="cap">QR k?d kl??e</div>` : ''}</div>
+          <div class="qr">${rkQr ? `<img src="${rkQr}" alt="QR" /><div class="cap">QR kód klíče</div>` : ''}</div>
           <div class="info">
-            <strong>Jak kl?? pou??t:</strong>
+            <strong>Jak klíč použít:</strong>
             <ol>
-              <li>Na p?ihla?ovac? str?nce BoxManage klikni na <strong>Zapomenut? heslo</strong>.</li>
-              <li>Zadej u?ivatelsk? jm?no, tento obnovovac? kl?? a nov? heslo.</li>
-              <li>Po ?sp??n? zm?n? se tento kl?? <strong>automaticky deaktivuje</strong>.</li>
-              <li>P?ihlas se nov?m heslem a vygeneruj si <strong>nov? obnovovac? kl??</strong>.</li>
+              <li>Na přihlašovací stránce BoxManage klikni na <strong>Zapomenuté heslo</strong>.</li>
+              <li>Zadej uživatelské jméno, tento obnovovací klíč a nové heslo.</li>
+              <li>Po úspěšné změně se tento klíč <strong>automaticky deaktivuje</strong>.</li>
+              <li>Přihlas se novým heslem a vygeneruj si <strong>nový obnovovací klíč</strong>.</li>
             </ol>
           </div>
         </div>
-        <div class="warn"><strong>D?le?it?:</strong> Uchovej tento list na bezpe?n?m m?st?. Kdokoli s t?mto kl??em m??e zm?nit heslo k ??tu. Kl?? nelze zjistit zp?tn? z aplikace ? zobrazuje se jen p?i vytvo?en?.</div>
-        <div class="meta">Vygenerov?no: ${date}</div>
+        <div class="warn"><strong>Důležité:</strong> Uchovej tento list na bezpečném místě. Kdokoli s tímto klíčem může změnit heslo k účtu. Klíč nelze zjistit zpět z aplikace – zobrazuje se jen při vytvoření.</div>
+        <div class="meta">Vygenerováno: ${date}</div>
       </div>
       <script>window.onload=function(){window.print();};</script>
       </body></html>`);
@@ -205,120 +205,120 @@ export default function Settings() {
 
   return (
     <div>
-      <h2>Nastaven?</h2>
+      <h2>Nastavení</h2>
       <div className="card">
-        <h3>P?ihl??en jako: {user?.username} ({user?.role === 'admin' ? 'admin' : 'u?ivatel'})</h3>
+        <h3>Přihlášen jako: {user?.username} ({user?.role === 'admin' ? 'admin' : 'uživatel'})</h3>
         <form onSubmit={changeUsername}>
-          <label className="label">Nov? u?ivatelsk? jm?no</label>
+          <label className="label">Nové uživatelské jméno</label>
           <input className="input" value={newUsername} onChange={(e) => setNewUsername(e.target.value)} autoComplete="username" placeholder={user?.username} />
-          <label className="label">Sou?asn? heslo (pro ov??en?)</label>
+          <label className="label">Současné heslo (pro ověření)</label>
           <input className="input" type="password" value={namePassword} onChange={(e) => setNamePassword(e.target.value)} autoComplete="current-password" />
           {error && <div className="alert alert-error">{error}</div>}
           {msg && <div className="alert alert-info">{msg}</div>}
-          <button className="btn btn-primary" type="submit">Zm?nit u?ivatelsk? jm?no</button>
+          <button className="btn btn-primary" type="submit">Změnit uživatelské jméno</button>
         </form>
       </div>
       <div className="card">
-        <h3>Zm?nit heslo</h3>
+        <h3>Změnit heslo</h3>
         <form onSubmit={changePassword}>
-          <label className="label">Sou?asn? heslo</label>
+          <label className="label">Současné heslo</label>
           <input className="input" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" />
-          <label className="label">Nov? heslo</label>
+          <label className="label">Nové heslo</label>
           <input className="input" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" />
           {error && <div className="alert alert-error">{error}</div>}
           {msg && <div className="alert alert-info">{msg}</div>}
-          <button className="btn btn-primary" type="submit">Zm?nit heslo</button>
+          <button className="btn btn-primary" type="submit">Změnit heslo</button>
         </form>
       </div>
 
       <div className="card">
-        <h3>Obnovovac? kl?? (pro zapomenut? heslo)</h3>
+        <h3>Obnovovací klíč (pro zapomenuté heslo)</h3>
         <p className="muted">
-          Vygeneruj si jednor?zov? obnovovac? kl?? a vytiskni ho na A4. Kdy? zapomene? heslo,
-          na p?ihla?ovac? str?nce zad?? u?ivatelsk? jm?no + tento kl?? + nov? heslo. Po pou?it? se kl??
-          deaktivuje a je pot?eba vygenerovat nov?.
+          Vygeneruj si jednorázový obnovovací klíč a vytiskni ho na A4. Když zapomeneš heslo,
+          na přihlašovací stránce zadej uživatelské jméno + tento klíč + nové heslo. Po použití se klíč
+          deaktivuje a je potřeba vygenerovat nový.
         </p>
         <p>
           Stav: {rkStatus.active
-            ? <strong style={{ color: 'var(--ok, #1a7f37)' }}>aktivn?</strong>
-            : <strong style={{ color: 'var(--muted, #666)' }}>nen? nastaven</strong>}
-          {rkStatus.created_at ? <span className="muted"> (vytvo?en {new Date(rkStatus.created_at).toLocaleString('cs-CZ')})</span> : null}
+            ? <strong style={{ color: 'var(--ok, #1a7f37)' }}>aktivní</strong>
+            : <strong style={{ color: 'var(--muted, #666)' }}>není nastaven</strong>}
+          {rkStatus.created_at ? <span className="muted"> (vytvořen {new Date(rkStatus.created_at).toLocaleString('cs-CZ')})</span> : null}
         </p>
 
         {generatedKey && (
           <div className="recovery-key-box">
-            <div className="recovery-key-label">Tv?j obnovovac? kl?? (zobraz? se jen te?):</div>
+            <div className="recovery-key-label">Tvůj obnovovací klíč (zobrazí se jen teď):</div>
             <div className="recovery-key-value">{generatedKey.key}</div>
             <div className="row" style={{ marginTop: 10 }}>
-              <button type="button" className="btn btn-primary" onClick={printRecoveryKey}>Vytisknout / ulo?it jako PDF (A4)</button>
-              <button type="button" className="btn" onClick={() => { navigator.clipboard?.writeText(generatedKey.key); setRkMsg('Kl?? zkop?rov?n do schr?nky.'); }}>Kop?rovat</button>
+              <button type="button" className="btn btn-primary" onClick={printRecoveryKey}>Vytisknout / uložit jako PDF (A4)</button>
+              <button type="button" className="btn" onClick={() => { navigator.clipboard?.writeText(generatedKey.key); setRkMsg('Klíč zkopírován do schránky.'); }}>Kopírovat</button>
             </div>
-            <p className="muted" style={{ marginTop: 8 }}>Ulo? nebo vytiskni kl??. Po odchodu z t?to str?nky ho u? neuvid??.</p>
+            <p className="muted" style={{ marginTop: 8 }}>Ulož nebo vytiskni klíč. Po odchodu z této stránky ho už neuvidíš.</p>
           </div>
         )}
 
         <form onSubmit={generateRecoveryKey} style={{ marginTop: 12 }}>
-          <label className="label">Sou?asn? heslo (pro potvrzen?)</label>
-          <input className="input" type="password" value={rkPassword} onChange={(e) => setRkPassword(e.target.value)} autoComplete="current-password" placeholder="Zadej sou?asn? heslo" />
+          <label className="label">Současné heslo (pro potvrzení)</label>
+          <input className="input" type="password" value={rkPassword} onChange={(e) => setRkPassword(e.target.value)} autoComplete="current-password" placeholder="Zadej současné heslo" />
           {rkError && <div className="alert alert-error">{rkError}</div>}
           {rkMsg && <div className="alert alert-info">{rkMsg}</div>}
           <div className="row">
-            <button className="btn btn-primary" type="submit" disabled={rkBusy}>{rkBusy ? 'Pracuji?' : (rkStatus.active ? 'Vygenerovat nov? kl?? (nahrad? star?)' : 'Vygenerovat obnovovac? kl??')}</button>
-            {rkStatus.active && <button type="button" className="btn" onClick={deactivateRecoveryKey} disabled={rkBusy}>Deaktivovat kl??</button>}
+            <button className="btn btn-primary" type="submit" disabled={rkBusy}>{rkBusy ? 'Pracuji…' : (rkStatus.active ? 'Vygenerovat nový klíč (nahradí starý)' : 'Vygenerovat obnovovací klíč')}</button>
+            {rkStatus.active && <button type="button" className="btn" onClick={deactivateRecoveryKey} disabled={rkBusy}>Deaktivovat klíč</button>}
           </div>
         </form>
       </div>
 
       {isNative() && (
         <div className="card">
-          <h3>Adresa serveru (mobiln? aplikace)</h3>
+          <h3>Adresa serveru (mobilní aplikace)</h3>
           <p className="muted">
-            Mobiln? aplikace se k BoxManage p?ipojuje p?es HTTPS (port 8090 add-onu). Zadej adresu ve tvaru https://192.0.2.10:8090.
+            Mobilní aplikace se k BoxManage připojuje přes HTTPS (port 8090 add-onu). Zadej adresu ve tvaru https://192.0.2.10:8090.
           </p>
           <input className="input" placeholder="https://192.0.2.10:8090" value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} />
           {apiError && <div className="alert alert-error">{apiError}</div>}
           {apiMsg && <div className="alert alert-info">{apiMsg}</div>}
           <div className="row">
-            <button className="btn btn-primary" onClick={saveApiUrl}>Ulo?it</button>
-            <button className="btn" onClick={testApi} disabled={testing}>{testing ? 'Testuji?' : 'Otestovat p?ipojen?'}</button>
+            <button className="btn btn-primary" onClick={saveApiUrl}>Uložit</button>
+            <button className="btn" onClick={testApi} disabled={testing}>{testing ? 'Testuji…' : 'Otestovat připojení'}</button>
           </div>
         </div>
       )}
 
       <div className="card">
-        <h3>?t?tek (QR)</h3>
+        <h3>Štítek (QR)</h3>
         <p className="muted">
-          Co se tiskne na ?t?tek krabice ? pou?ije se pro sta?en? PNG i tisk p?es Bluetooth.
-          N?zev a pozici lze m?nit i p?i tisku ?t?tk? na A4.
+          Co se tiskne na štítek krabice — použije se pro stažení PNG i tisk přes Bluetooth.
+          Název a pozici lze měnit i při tisku štítků na A4.
         </p>
         <form onSubmit={saveLabels}>
           <label className="label-inline" style={{ margin: '8px 0' }}>
             <input type="checkbox" checked={lbl.showName} onChange={(e) => setLbl({ ...lbl, showName: e.target.checked })} />
-            Zobrazit n?zev krabice
+            Zobrazit název krabice
           </label>
           <label className="label-inline" style={{ margin: '8px 0' }}>
             <input type="checkbox" checked={lbl.showPosition} onChange={(e) => setLbl({ ...lbl, showPosition: e.target.checked })} />
-            Zobrazit pozici (nap?. A2)
+            Zobrazit pozici (např. A2)
           </label>
           <label className="label-inline" style={{ margin: '8px 0' }}>
             <input type="checkbox" checked={lbl.showItemQr} onChange={(e) => setLbl({ ...lbl, showItemQr: e.target.checked })} />
-            Zobrazit tla??tko QR ?t?tku u polo?ek
+            Zobrazit tlačítko QR štítku u položek
           </label>
           {lblError && <div className="alert alert-error">{lblError}</div>}
           {lblMsg && <div className="alert alert-info">{lblMsg}</div>}
-          <button className="btn btn-primary" type="submit">Ulo?it</button>
+          <button className="btn btn-primary" type="submit">Uložit</button>
         </form>
       </div>
 
       {user?.role === 'admin' && (
         <div className="card">
-          <h3>Telegram ? upozorn?n? na n?zk? stav</h3>
+          <h3>Telegram — upozornění na nízký stav</h3>
           <p className="muted">
-            Kdy? vybran? polo?ka klesne na nebo pod sv?j limit, po?le se zpr?va do chatu
-            (n?zev krabice, pozice, lokace, polo?ka a zb?vaj?c? mno?stv?; p?ilo?? se fotka krabice).
-            Limit a zapnut?/vypnut? upozorn?n? se nastavuj? u polo?ky v detailu krabice
-            (?Upozor?ovat na n?zk? stav?).
-            Token vytvo??? v Telegramu u @BotFather, chat ID je ??slo, kter? ti bot odpov? po startu rozhovoru.
+            Když vybraná položka klesne na nebo pod svůj limit, pošle se zpráva do chatu
+            (název krabice, pozice, lokace, položka a zbývající množství; přiloží se fotka krabice).
+            Limit a zapnutí/vypnutí upozornění se nastavují u položky v detailu krabice
+            („Upozorňovat na nízký stav“).
+            Token vytvoříš v Telegramu u @BotFather, chat ID je číslo, které ti bot odpoví po startu rozhovoru.
           </p>
           <form onSubmit={saveTelegram}>
             <label className="label">Bot token</label>
@@ -326,7 +326,7 @@ export default function Settings() {
               className="input"
               type="password"
               autoComplete="off"
-              placeholder={tg.hasToken ? '?nastaveno (zadej nov? pro zm?nu)' : '123456:ABC-?'}
+              placeholder={tg.hasToken ? '…nastaveno (zadej nový pro změnu)' : '123456:ABC-…'}
               value={tg.token}
               onChange={(e) => setTg({ ...tg, token: e.target.value })}
             />
@@ -343,14 +343,14 @@ export default function Settings() {
                 checked={tg.enabled}
                 onChange={(e) => setTg({ ...tg, enabled: e.target.checked })}
               />
-              Odes?lat upozorn?n?
+              Odesílat upozornění
             </label>
             {tgError && <div className="alert alert-error">{tgError}</div>}
             {tgMsg && <div className="alert alert-info">{tgMsg}</div>}
             <div className="row">
-              <button className="btn btn-primary" type="submit">Ulo?it</button>
+              <button className="btn btn-primary" type="submit">Uložit</button>
               <button type="button" className="btn" onClick={testTelegram} disabled={tgTesting}>
-                {tgTesting ? 'Odes?l?m?' : 'Poslat testovac? zpr?vu'}
+                {tgTesting ? 'Odesílám…' : 'Poslat testovací zprávu'}
               </button>
             </div>
           </form>
